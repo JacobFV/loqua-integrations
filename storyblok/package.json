@@ -1,0 +1,71 @@
+{
+  "name": "@loqua/storyblok",
+  "version": "0.1.0",
+  "description": "Translate Storyblok stories with Loqua: field-level and folder-level translation, a Management API client, a CLI and a webhook handler.",
+  "license": "MIT",
+  "homepage": "https://github.com/JacobFV/loqua-integrations/tree/main/storyblok#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JacobFV/loqua-integrations.git",
+    "directory": "storyblok"
+  },
+  "bugs": {
+    "url": "https://github.com/JacobFV/loqua-integrations/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "loqua-storyblok": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "pnpm build && pnpm test"
+  },
+  "dependencies": {
+    "@loqua/core": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  },
+  "keywords": [
+    "storyblok",
+    "i18n",
+    "l10n",
+    "translation",
+    "cms",
+    "loqua"
+  ]
+}

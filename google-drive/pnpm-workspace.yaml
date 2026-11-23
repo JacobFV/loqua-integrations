@@ -1,0 +1,7 @@
+# Settings only (no `packages:`): this directory is a standalone project.
+# esbuild ships prebuilt binaries, so its postinstall script is not needed.
+allowBuilds:
+  esbuild: false
+
+overrides:
+  "@loqua/core": "link:../../core"

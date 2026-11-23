@@ -1,0 +1,111 @@
+{
+  "name": "@loqua/sanity",
+  "version": "0.1.0",
+  "description": "Translate Sanity content with Loqua: a Studio plugin, a document action, and framework-free helpers for Portable Text, field-level and document-level i18n.",
+  "license": "MIT",
+  "homepage": "https://github.com/JacobFV/loqua-integrations/tree/main/sanity#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JacobFV/loqua-integrations.git",
+    "directory": "sanity"
+  },
+  "bugs": {
+    "url": "https://github.com/JacobFV/loqua-integrations/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./core": {
+      "import": {
+        "types": "./dist/core.d.ts",
+        "default": "./dist/core.js"
+      },
+      "require": {
+        "types": "./dist/core.d.cts",
+        "default": "./dist/core.cjs"
+      }
+    },
+    "./server": {
+      "import": {
+        "types": "./dist/server.d.ts",
+        "default": "./dist/server.js"
+      },
+      "require": {
+        "types": "./dist/server.d.cts",
+        "default": "./dist/server.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "pnpm build && pnpm test"
+  },
+  "keywords": [
+    "sanity",
+    "sanity-plugin",
+    "i18n",
+    "translation",
+    "portable-text",
+    "loqua"
+  ],
+  "dependencies": {
+    "@loqua/core": "^0.1.0"
+  },
+  "peerDependencies": {
+    "@sanity/ui": "^4",
+    "react": "^18 || ^19",
+    "sanity": "^6"
+  },
+  "peerDependenciesMeta": {
+    "@sanity/ui": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "sanity": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@sanity/icons": "^3.8.0",
+    "@sanity/ui": "^4.4.14",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "react": "^19.2.2",
+    "react-dom": "^19.2.2",
+    "sanity": "^6.25.0",
+    "styled-components": "^6.1.15",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}
