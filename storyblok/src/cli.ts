@@ -1,13 +1,13 @@
 import { parseArgs } from "node:util";
-import { Loqua } from "@loqua/core";
+import { GenericTranslation } from "@generic-translation/core";
 import { StoryblokClient, type Region } from "./client.js";
-import { loquaTranslator } from "./translator.js";
+import { genericTranslationTranslator } from "./translator.js";
 import { translateSpace, translateStory, type StoryResult } from "./translate.js";
 
-const HELP = `loqua-storyblok - translate Storyblok stories with Loqua
+const HELP = `generic-translation-storyblok - translate Storyblok stories with Generic Translation
 
 Usage:
-  loqua-storyblok translate --space <id> (--story <id|full-slug> | --all) --locales es,fr [options]
+  generic-translation-storyblok translate --space <id> (--story <id|full-slug> | --all) --locales es,fr [options]
 
 Options:
   --space <id>          Storyblok space id (or STORYBLOK_SPACE_ID)
@@ -29,7 +29,7 @@ Options:
 
 Environment:
   STORYBLOK_TOKEN (personal access token) or STORYBLOK_OAUTH_TOKEN, STORYBLOK_SPACE_ID,
-  LOQUA_API_KEY, LOQUA_PROJECT_ID, LOQUA_API_URL
+  GENERIC_TRANSLATION_API_KEY, GENERIC_TRANSLATION_PROJECT_ID, GENERIC_TRANSLATION_API_URL
 `;
 
 function printResult(r: StoryResult): void {
@@ -77,7 +77,7 @@ export async function main(argv: string[]): Promise<number> {
   if (!locales.length) problems.push("--locales is required");
   if (mode !== "field" && mode !== "folder") problems.push("--mode must be field or folder");
   if (!values.story && !values.all) problems.push("pass --story or --all");
-  if (!env.LOQUA_API_KEY && !values["dry-run"]) problems.push("set LOQUA_API_KEY");
+  if (!env.GENERIC_TRANSLATION_API_KEY && !values["dry-run"]) problems.push("set GENERIC_TRANSLATION_API_KEY");
   if (problems.length) {
     console.error(problems.map((p) => `error: ${p}`).join("\n"));
     return 2;
@@ -88,13 +88,13 @@ export async function main(argv: string[]): Promise<number> {
     tokenType: values.oauth || (!env.STORYBLOK_TOKEN && env.STORYBLOK_OAUTH_TOKEN) ? "oauth" : "personal",
     region: (values.region as Region | undefined) ?? "eu",
   });
-  const loqua = new Loqua({
-    ...(env.LOQUA_API_KEY ? { apiKey: env.LOQUA_API_KEY } : {}),
+  const genericTranslation = new GenericTranslation({
+    ...(env.GENERIC_TRANSLATION_API_KEY ? { apiKey: env.GENERIC_TRANSLATION_API_KEY } : {}),
     ...(values.source ? { sourceLocale: values.source } : {}),
   });
   const common = {
     client,
-    translator: loquaTranslator(loqua),
+    translator: genericTranslationTranslator(genericTranslation),
     locales,
     mode: mode as "field" | "folder",
     ...(values.source ? { sourceLocale: values.source } : {}),

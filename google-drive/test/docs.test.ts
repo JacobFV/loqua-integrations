@@ -26,12 +26,12 @@ describe("Docs translation", () => {
     expect(t.read(copy).map((p) => p.text)).toEqual(["[es:Hello world]", "[es:Second paragraph]"]);
     expect(copy.name).toBe("Guide (es)");
     expect(copy.parents).toEqual(["root-folder"]);
-    expect(copy.appProperties).toMatchObject({ loquaSourceId: src.id, loquaLocale: "es" });
+    expect(copy.appProperties).toMatchObject({ genericTranslationSourceId: src.id, genericTranslationLocale: "es" });
   });
 
   it("sends a numbered-tag message and restores link/bold styles exactly", async () => {
     const { t, paras } = await run([{ p: ["Click ", { text: "here", style: link }, " and ", { text: "bold", style: bold }, " done"] }]);
-    expect(t.loqua.sent[0]!.source).toBe("Click <0>here</0> and <1>bold</1> done");
+    expect(t.genericTranslation.sent[0]!.source).toBe("Click <0>here</0> and <1>bold</1> done");
     expect(paras[0]!.runs).toEqual([
       { text: "[es:Click ]", style: {} },
       { text: "[es:here]", style: link },
@@ -70,7 +70,7 @@ describe("Docs translation", () => {
       ],
       { emoji: true },
     );
-    expect(t.loqua.sent.length).toBe(3);
+    expect(t.genericTranslation.sent.length).toBe(3);
     expect(paras[0]!.runs).toEqual([
       { text: "[es:Say \u{1F30D} ]\u{1F30D}", style: {} },
       { text: "[es:bold \u{1F600}\u{1F600}]\u{1F30D}", style: bold },
@@ -103,7 +103,7 @@ describe("Docs translation", () => {
 
   it("treats inline elements (footnote refs) as barriers: they stay in place", async () => {
     const { t, copy, paras } = await run([{ p: ["See", { inline: "footnoteReference" }, " the note"] }]);
-    expect(t.loqua.sent.map((s) => s.source)).toEqual(["See", " the note"]);
+    expect(t.genericTranslation.sent.map((s) => s.source)).toEqual(["See", " the note"]);
     expect(paras[0]!.text).toBe("[es:See][es: the note]");
     expect(copy.doc!.tabs[0]!.segs[""]!.units.filter((u) => u.t === "inline").length).toBe(1);
   });
@@ -132,7 +132,7 @@ describe("Docs translation", () => {
     expect(paras[1]!.text).toBe("[es:Plain]");
   });
 
-  it("leaves paragraphs untouched and warns when Loqua fails a string", async () => {
+  it("leaves paragraphs untouched and warns when Generic Translation fails a string", async () => {
     const t = setup({ fail: (s) => s === "Bad" });
     const src = t.addDoc("D", [{ p: "Bad" }, { p: "Good" }]);
     const [r] = await t.file(src.id);
@@ -144,7 +144,7 @@ describe("Docs translation", () => {
     const t = setup();
     const src = t.addDoc("D", [{ p: "" }, { p: "2024" }, { p: "Same" }, { p: "Same" }, { p: "   " }]);
     await t.file(src.id);
-    expect(t.loqua.sent.map((s) => s.source)).toEqual(["Same"]);
+    expect(t.genericTranslation.sent.map((s) => s.source)).toEqual(["Same"]);
   });
 
   it("fuzz: per-character text and style survive random run layouts", async () => {

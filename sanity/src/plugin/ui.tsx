@@ -2,12 +2,12 @@ import { Badge, Box, Button, Card, Checkbox, Flex, Spinner, Text, TextInput } fr
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useClient, useSchema } from "sanity";
 import { baseId } from "../core/documents.js";
-import { loquaTranslator } from "../core/translate.js";
+import { genericTranslationTranslator } from "../core/translate.js";
 import { getTranslationStatus, translateDocument, type LocaleResult, type LocaleStatus, type SanityClientLike } from "../server.js";
-import { DEFAULT_API_VERSION, normalizeLocales, type LoquaPluginConfig } from "./config.js";
-import { useLoqua, useLoquaSecrets } from "./credentials.js";
+import { DEFAULT_API_VERSION, normalizeLocales, type GenericTranslationPluginConfig } from "./config.js";
+import { useGenericTranslation, useGenericTranslationSecrets } from "./credentials.js";
 
-function useStudioClient(config: LoquaPluginConfig): SanityClientLike {
+function useStudioClient(config: GenericTranslationPluginConfig): SanityClientLike {
   return useClient({ apiVersion: config.apiVersion ?? DEFAULT_API_VERSION }) as unknown as SanityClientLike;
 }
 
@@ -21,8 +21,8 @@ function describe(s: LocaleStatus): string {
 }
 
 /** Shown when no API key / proxy is configured; lets an editor with write access store a key. */
-export function ConnectionSettings({ config }: { config: LoquaPluginConfig }) {
-  const { secrets, save, loading } = useLoquaSecrets(config);
+export function ConnectionSettings({ config }: { config: GenericTranslationPluginConfig }) {
+  const { secrets, save, loading } = useGenericTranslationSecrets(config);
   const [apiKey, setApiKey] = useState("");
   const [projectId, setProjectId] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,13 +45,13 @@ export function ConnectionSettings({ config }: { config: LoquaPluginConfig }) {
   return (
     <Flex direction="column" gap={3}>
       <Text size={1} muted>
-        Loqua is not connected. Paste a project API key (needs the translations:generate permission). It is stored in
-        the private document secrets.{config.loqua?.secretsNamespace ?? "loqua"}, readable by Studio users with dataset
+        Generic Translation is not connected. Paste a project API key (needs the translations:generate permission). It is stored in
+        the private document secrets.{config.genericTranslation?.secretsNamespace ?? "generic-translation"}, readable by Studio users with dataset
         read access. For stricter isolation configure a proxy instead.
       </Text>
       <TextInput
         type="password"
-        placeholder={secrets?.apiKey ? "API key saved (enter a new one to replace)" : "lq-api-..."}
+        placeholder={secrets?.apiKey ? "API key saved (enter a new one to replace)" : "gt-api-..."}
         value={apiKey}
         onChange={(e) => setApiKey(e.currentTarget.value)}
         disabled={loading}
@@ -77,12 +77,12 @@ export function TranslateDialog({
 }: {
   documentId: string;
   documentType: string;
-  config: LoquaPluginConfig;
+  config: GenericTranslationPluginConfig;
   onClose: () => void;
 }) {
   const client = useStudioClient(config);
   const schema = useSchema();
-  const conn = useLoqua(config);
+  const conn = useGenericTranslation(config);
   const sourceLocale = config.sourceLocale ?? "en";
   const locales = useMemo(() => normalizeLocales(config.locales).filter((l) => l.id !== sourceLocale), [config.locales, sourceLocale]);
   const [status, setStatus] = useState<LocaleStatus[] | null>(null);
@@ -122,7 +122,7 @@ export function TranslateDialog({
         model: config.model,
         layout: config.layout,
         languageField: config.languageField,
-        translator: loquaTranslator(conn.loqua),
+        translator: genericTranslationTranslator(conn.genericTranslation),
         schema: schema as unknown as { get(n: string): object | undefined },
         existing: overwrite ? "overwrite" : "skip",
         publish: config.publish,
@@ -144,7 +144,7 @@ export function TranslateDialog({
   return (
     <Flex direction="column" gap={4}>
       <Text size={1} muted>
-        Translate this {documentType} from {sourceLocale} using Loqua. Existing translations are left alone unless you
+        Translate this {documentType} from {sourceLocale} using Generic Translation. Existing translations are left alone unless you
         tick overwrite.
       </Text>
       {!status && !error && <Spinner />}
@@ -205,11 +205,11 @@ interface Row {
   statuses: LocaleStatus[];
 }
 
-/** The "Loqua" tool: translation status per locale for every document of the configured types. */
-export function LoquaTool({ config }: { config: LoquaPluginConfig }) {
+/** The "Generic Translation" tool: translation status per locale for every document of the configured types. */
+export function GenericTranslationTool({ config }: { config: GenericTranslationPluginConfig }) {
   const client = useStudioClient(config);
   const schema = useSchema();
-  const conn = useLoqua(config);
+  const conn = useGenericTranslation(config);
   const sourceLocale = config.sourceLocale ?? "en";
   const languageField = config.languageField ?? "language";
   const locales = useMemo(() => normalizeLocales(config.locales).filter((l) => l.id !== sourceLocale), [config.locales, sourceLocale]);
@@ -256,7 +256,7 @@ export function LoquaTool({ config }: { config: LoquaPluginConfig }) {
         model: config.model,
         layout: config.layout,
         languageField: config.languageField,
-        translator: loquaTranslator(conn.loqua),
+        translator: genericTranslationTranslator(conn.genericTranslation),
         schema: schema as unknown as { get(n: string): object | undefined },
         publish: config.publish,
         skipFields: config.skipFields,
@@ -272,7 +272,7 @@ export function LoquaTool({ config }: { config: LoquaPluginConfig }) {
   return (
     <Box padding={4}>
       <Flex direction="column" gap={4}>
-        <Text size={3} weight="semibold">Loqua translations</Text>
+        <Text size={3} weight="semibold">Generic Translation translations</Text>
         {conn.status === "missing" && <ConnectionSettings config={config} />}
         {error && <Card tone="critical" padding={3} radius={2}><Text size={1}>{error}</Text></Card>}
         {!rows && !error && <Spinner />}

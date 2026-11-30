@@ -83,7 +83,7 @@ export function pickLocalized(doc: Record<string, any>, o: PickOptions): Record<
 }
 
 function pickNode(node: any, info: TypeInfo | undefined, o: PickOptions, root = false): any {
-  if (info?.loquaTranslate === false) return undefined;
+  if (info?.genericTranslationTranslate === false) return undefined;
   const kind = root ? null : detectLocalized(node, o);
   if (kind) {
     const v = getLocalizedValue(node, kind, o.sourceLocale);

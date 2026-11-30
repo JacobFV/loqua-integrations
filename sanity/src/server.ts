@@ -1,10 +1,10 @@
-import type { Loqua } from "@loqua/core";
+import type { GenericTranslation } from "@generic-translation/core";
 import {
   baseId, buildTranslatedDocument, draftId, METADATA_TYPE, metadataIds, translatedId, upsertMetadata,
   type DocumentLayout, type I18nModel,
 } from "./core/documents.js";
 import { localizedCoverage, mergeLocalized, pickLocalized } from "./core/localized.js";
-import { loquaTranslator, translateTree } from "./core/translate.js";
+import { genericTranslationTranslator, translateTree } from "./core/translate.js";
 import type { SchemaLike, Translator, Warning } from "./core/types.js";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -36,9 +36,9 @@ export interface TranslateDocumentOptions {
   layout?: DocumentLayout;
   /** Field holding the language on translated documents. Default `language`. */
   languageField?: string;
-  /** Translate with this function, or with a Loqua client. One of the two is required. */
+  /** Translate with this function, or with a Generic Translation client. One of the two is required. */
   translator?: Translator;
-  loqua?: Pick<Loqua, "translateMany">;
+  genericTranslation?: Pick<GenericTranslation, "translateMany">;
   /** Compiled schema (Studio `useSchema()`) or `schemaFromTypes([...])`. Without it, a conservative heuristic is used. */
   schema?: SchemaLike;
   /** What to do when a translation already exists. Default `skip`. */
@@ -72,8 +72,8 @@ export interface TranslateDocumentResult {
 
 function pickTranslator(opts: TranslateDocumentOptions): Translator {
   if (opts.translator) return opts.translator;
-  if (opts.loqua) return loquaTranslator(opts.loqua);
-  throw new Error("translateDocument needs `translator` or `loqua`");
+  if (opts.genericTranslation) return genericTranslationTranslator(opts.genericTranslation);
+  throw new Error("translateDocument needs `translator` or `generic-translation`");
 }
 
 async function loadSource(client: SanityClientLike, id: string, publishedOnly?: boolean) {

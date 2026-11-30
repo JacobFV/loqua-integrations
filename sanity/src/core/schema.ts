@@ -25,8 +25,8 @@ export interface TypeInfo {
   nodes: any[];
   fields: any[] | undefined;
   of: any[] | undefined;
-  /** `options.loqua.translate` if set anywhere along the chain. */
-  loquaTranslate: boolean | undefined;
+  /** `options.genericTranslation.translate` if set anywhere along the chain. */
+  genericTranslationTranslate: boolean | undefined;
   hasList: boolean;
 }
 
@@ -54,16 +54,16 @@ export function resolveType(t: unknown, schema: SchemaLike | undefined): TypeInf
   // When the chain only listed string parents (raw defs), `base` was set from them.
   let fields: any[] | undefined;
   let of: any[] | undefined;
-  let loquaTranslate: boolean | undefined;
+  let genericTranslationTranslate: boolean | undefined;
   let hasList = false;
   for (const n of nodes) {
     if (!fields && Array.isArray(n.fields)) fields = n.fields;
     if (!of && Array.isArray(n.of)) of = n.of;
-    const loqua = n.options?.loqua;
-    if (loquaTranslate === undefined && loqua && typeof loqua.translate === "boolean") loquaTranslate = loqua.translate;
+    const genericTranslation = n.options?.genericTranslation;
+    if (genericTranslationTranslate === undefined && genericTranslation && typeof genericTranslation.translate === "boolean") genericTranslationTranslate = genericTranslation.translate;
     if (Array.isArray(n.options?.list) && n.options.list.length > 0) hasList = true;
   }
-  return { base, nodes, fields, of, loquaTranslate, hasList };
+  return { base, nodes, fields, of, genericTranslationTranslate, hasList };
 }
 
 /** The type node for a field entry: compiled fields carry `.type` objects, raw ones are the entry itself. */

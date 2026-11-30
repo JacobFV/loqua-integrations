@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { Drive, GoogleHttp, MIME, translateDriveFile, translateDriveFolder, type DriveAuth, type TranslateResult } from "./index.js";
 
-const HELP = `loqua-drive - translate Google Docs, Sheets, Slides and plain files in Drive with Loqua
+const HELP = `generic-translation-drive - translate Google Docs, Sheets, Slides and plain files in Drive with Generic Translation
 
 Usage:
-  loqua-drive translate <fileOrFolderId> --locales es,fr [options]
+  generic-translation-drive translate <fileOrFolderId> --locales es,fr [options]
 
 Options:
   --locales <list>         Target locales, comma separated (required)
@@ -26,11 +26,11 @@ Options:
 
 Environment:
   GOOGLE_ACCESS_TOKEN      OAuth access token with the drive scope
-  LOQUA_API_KEY, LOQUA_PROJECT_ID, LOQUA_API_URL
+  GENERIC_TRANSLATION_API_KEY, GENERIC_TRANSLATION_PROJECT_ID, GENERIC_TRANSLATION_API_URL
 `;
 
 function die(msg: string): never {
-  console.error(`loqua-drive: ${msg}`);
+  console.error(`generic-translation-drive: ${msg}`);
   process.exit(2);
 }
 
@@ -75,17 +75,17 @@ async function main(argv: string[]): Promise<number> {
     auth = { serviceAccount: key, ...(values.subject ? { subject: values.subject } : {}) };
   } else die("set GOOGLE_ACCESS_TOKEN or pass --service-account <key.json>");
 
-  const apiKey = process.env.LOQUA_API_KEY;
-  if (!apiKey) die("set LOQUA_API_KEY");
-  const loqua = {
+  const apiKey = process.env.GENERIC_TRANSLATION_API_KEY;
+  if (!apiKey) die("set GENERIC_TRANSLATION_API_KEY");
+  const genericTranslation = {
     apiKey,
-    ...(process.env.LOQUA_PROJECT_ID ? { projectId: process.env.LOQUA_PROJECT_ID } : {}),
-    ...(process.env.LOQUA_API_URL ? { baseUrl: process.env.LOQUA_API_URL } : {}),
+    ...(process.env.GENERIC_TRANSLATION_PROJECT_ID ? { projectId: process.env.GENERIC_TRANSLATION_PROJECT_ID } : {}),
+    ...(process.env.GENERIC_TRANSLATION_API_URL ? { baseUrl: process.env.GENERIC_TRANSLATION_API_URL } : {}),
     ...(values["source-locale"] ? { sourceLocale: values["source-locale"] } : {}),
   };
   const common = {
     auth,
-    loqua,
+    genericTranslation,
     locales,
     ...(values["source-locale"] ? { sourceLocale: values["source-locale"] } : {}),
     ...(values["target-folder"] ? { targetFolderId: values["target-folder"] } : {}),
@@ -126,7 +126,7 @@ async function main(argv: string[]): Promise<number> {
 main(process.argv.slice(2)).then(
   (code) => process.exit(code),
   (err) => {
-    console.error(`loqua-drive: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`generic-translation-drive: ${err instanceof Error ? err.message : String(err)}`);
     process.exit(1);
   },
 );

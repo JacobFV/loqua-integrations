@@ -1,4 +1,4 @@
-import { escapeMessage, parseMessage, type MessageNode } from "@loqua/core";
+import { escapeMessage, parseMessage, type MessageNode } from "@generic-translation/core";
 import type { ComponentMap, JsonObject, Segment, Story, Translator } from "../src/index.js";
 
 /** Upper-cases prose, keeps tags: a stand-in for a real translator. */

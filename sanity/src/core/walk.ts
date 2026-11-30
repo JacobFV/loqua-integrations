@@ -59,7 +59,7 @@ export function mapUnits<T extends Record<string, any>>(doc: T, opts: WalkOption
   };
   const rootType = schema ? (schema.get(docType) ?? undefined) : undefined;
   const info = rootType ? resolveType(rootType, schema) : undefined;
-  if (info?.loquaTranslate === false) return doc;
+  if (info?.genericTranslationTranslate === false) return doc;
   return walkObject(doc, info, [], ctx, true) as T;
 }
 
@@ -96,12 +96,12 @@ function unit(kind: Unit["kind"], path: Path, source: string, ctx: Ctx, extra = 
 function walkValue(value: any, typeNode: unknown, path: Path, ctx: Ctx, key?: string): any {
   if (value === null || value === undefined) return value;
   const info: TypeInfo | undefined = typeNode !== undefined ? resolveType(typeNode, ctx.schema) : undefined;
-  if (info?.loquaTranslate === false) return value;
+  if (info?.genericTranslationTranslate === false) return value;
 
   if (typeof value === "string") {
     if (info && info.base) {
       if (info.base !== "string" && info.base !== "text") return value;
-      if (info.hasList && info.loquaTranslate !== true) return value;
+      if (info.hasList && info.genericTranslationTranslate !== true) return value;
     } else if (key !== undefined && HEURISTIC_SKIP_KEYS.has(key)) {
       return value;
     }
@@ -117,12 +117,12 @@ function walkValue(value: any, typeNode: unknown, path: Path, ctx: Ctx, key?: st
 
 function walkArray(arr: any[], info: TypeInfo | undefined, path: Path, ctx: Ctx): any[] {
   if (info?.base && info.base !== "array") return arr;
-  const base: TypeInfo = info ?? { base: undefined, nodes: [], fields: undefined, of: undefined, loquaTranslate: undefined, hasList: false };
+  const base: TypeInfo = info ?? { base: undefined, nodes: [], fields: undefined, of: undefined, genericTranslationTranslate: undefined, hasList: false };
   return arr.map((item, i) => {
     const p = [...path, segmentFor(item, i)];
     if (isBlock(item)) {
       const member = base.of?.find((m) => m?.name === "block" || m?.type === "block");
-      if (member && resolveType(member, ctx.schema).loquaTranslate === false) return item;
+      if (member && resolveType(member, ctx.schema).genericTranslationTranslate === false) return item;
       return walkBlock(item, p, ctx);
     }
     const member = findMember(base, item, ctx.schema);
@@ -153,10 +153,10 @@ function walkObject(obj: Record<string, any>, info: TypeInfo | undefined, path: 
     if (named && (!info || info.base === "object" || info.base === undefined || info.nodes[0]?.name !== t)) {
       const ni = resolveType(named, ctx.schema);
       // keep field-level opt-out from the field's own type
-      effective = info?.loquaTranslate === false ? info : { ...ni, loquaTranslate: info?.loquaTranslate ?? ni.loquaTranslate };
+      effective = info?.genericTranslationTranslate === false ? info : { ...ni, genericTranslationTranslate: info?.genericTranslationTranslate ?? ni.genericTranslationTranslate };
     }
   }
-  if (effective?.loquaTranslate === false) return obj;
+  if (effective?.genericTranslationTranslate === false) return obj;
   if (typeof t === "string" && SKIP_TYPES.has(t) && !isRoot) return obj;
   if (effective?.base && NON_TRANSLATABLE_BASES.has(effective.base)) return obj;
   if (isBlock(obj)) return walkBlock(obj, path, ctx);

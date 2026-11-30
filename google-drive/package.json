@@ -1,16 +1,16 @@
 {
-  "name": "@loqua/google-drive",
+  "name": "@generic-translation/google-drive",
   "version": "0.1.0",
-  "description": "Translate Google Docs, Sheets, Slides and plain files in Google Drive with Loqua. Fetch + WebCrypto only; runs in Node 20+ and Workers.",
+  "description": "Translate Google Docs, Sheets, Slides and plain files in Google Drive with Generic Translation. Fetch + WebCrypto only; runs in Node 20+ and Workers.",
   "license": "MIT",
-  "homepage": "https://github.com/JacobFV/loqua-integrations/tree/main/google-drive#readme",
+  "homepage": "https://github.com/generic-translation/generic-translation-integrations/tree/main/google-drive#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JacobFV/loqua-integrations.git",
+    "url": "git+https://github.com/generic-translation/generic-translation-integrations.git",
     "directory": "google-drive"
   },
   "bugs": {
-    "url": "https://github.com/JacobFV/loqua-integrations/issues"
+    "url": "https://github.com/generic-translation/generic-translation-integrations/issues"
   },
   "publishConfig": {
     "access": "public"
@@ -21,7 +21,7 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "loqua-drive": "./dist/cli.js"
+    "generic-translation-drive": "./dist/cli.js"
   },
   "exports": {
     ".": {
@@ -59,10 +59,10 @@
     "google-docs",
     "google-sheets",
     "google-slides",
-    "loqua"
+    "generic-translation"
   ],
   "dependencies": {
-    "@loqua/core": "^0.1.0"
+    "@generic-translation/core": "^0.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

@@ -1,16 +1,16 @@
 {
-  "name": "@loqua/sanity",
+  "name": "@generic-translation/sanity",
   "version": "0.1.0",
-  "description": "Translate Sanity content with Loqua: a Studio plugin, a document action, and framework-free helpers for Portable Text, field-level and document-level i18n.",
+  "description": "Translate Sanity content with Generic Translation: a Studio plugin, a document action, and framework-free helpers for Portable Text, field-level and document-level i18n.",
   "license": "MIT",
-  "homepage": "https://github.com/JacobFV/loqua-integrations/tree/main/sanity#readme",
+  "homepage": "https://github.com/generic-translation/generic-translation-integrations/tree/main/sanity#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JacobFV/loqua-integrations.git",
+    "url": "git+https://github.com/generic-translation/generic-translation-integrations.git",
     "directory": "sanity"
   },
   "bugs": {
-    "url": "https://github.com/JacobFV/loqua-integrations/issues"
+    "url": "https://github.com/generic-translation/generic-translation-integrations/issues"
   },
   "publishConfig": {
     "access": "public"
@@ -74,10 +74,10 @@
     "i18n",
     "translation",
     "portable-text",
-    "loqua"
+    "generic-translation"
   ],
   "dependencies": {
-    "@loqua/core": "^0.1.0"
+    "@generic-translation/core": "^0.1.0"
   },
   "peerDependencies": {
     "@sanity/ui": "^4",

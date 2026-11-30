@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loquaTranslator, translateTree, type TranslateInput } from "../src/core/index.js";
+import { genericTranslationTranslator, translateTree, type TranslateInput } from "../src/core/index.js";
 import { articleDoc, schema } from "./helpers/fixtures.js";
 import { fakeTranslator } from "./helpers/fake-translator.js";
 
@@ -72,10 +72,10 @@ describe("translateTree", () => {
   });
 });
 
-describe("loquaTranslator", () => {
+describe("genericTranslationTranslator", () => {
   it("maps translateMany results and forwards context/dataFormat", async () => {
     const seen: any[] = [];
-    const t = loquaTranslator({
+    const t = genericTranslationTranslator({
       translateMany: async (reqs, loc) => {
         seen.push([reqs, loc]);
         return reqs.map((r, i) => (i === 1 ? { hash: "h", success: false, cached: false, error: "nope" } : { hash: "h", success: true, cached: false, translation: "T:" + r.source }));

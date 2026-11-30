@@ -28,7 +28,7 @@ describe("extractUnits (schema-guided)", () => {
       'body[_key=="b3"]',
     ]);
   });
-  it("skips slugs, references, urls, dates, numbers, lists, loqua:false and empty blocks", () => {
+  it("skips slugs, references, urls, dates, numbers, lists, genericTranslation:false and empty blocks", () => {
     const all = ids(articleDoc());
     for (const bad of ["slug", "publishedAt", "author", "website", "views", "internalNote", "category", "language"]) {
       expect(all.some((i) => i === bad || i.startsWith(bad + "."))).toBe(false);
@@ -49,17 +49,17 @@ describe("extractUnits (schema-guided)", () => {
       "Read the <0>docs</0> and <1>bold<2> then bold-italic</2></1><3/> '{'not a variable'}' done.",
     );
   });
-  it("honours loqua:false on a type (document level)", () => {
-    const s = schemaFromTypes([{ name: "page", type: "document", options: { loqua: { translate: false } }, fields: [{ name: "title", type: "string" }] }]);
+  it("honours genericTranslation:false on a type (document level)", () => {
+    const s = schemaFromTypes([{ name: "page", type: "document", options: { genericTranslation: { translate: false } }, fields: [{ name: "title", type: "string" }] }]);
     expect(extractUnits({ _type: "page", title: "Hi" }, { schema: s })).toEqual([]);
   });
-  it("honours loqua:false on an object field (whole subtree) and opt-in on list fields", () => {
+  it("honours genericTranslation:false on an object field (whole subtree) and opt-in on list fields", () => {
     const s = schemaFromTypes([
       {
         name: "page", type: "document",
         fields: [
-          { name: "legal", type: "object", options: { loqua: { translate: false } }, fields: [{ name: "text", type: "string" }] },
-          { name: "mood", type: "string", options: { list: ["Happy", "Sad"], loqua: { translate: true } } },
+          { name: "legal", type: "object", options: { genericTranslation: { translate: false } }, fields: [{ name: "text", type: "string" }] },
+          { name: "mood", type: "string", options: { list: ["Happy", "Sad"], genericTranslation: { translate: true } } },
         ],
       },
     ]);
@@ -77,7 +77,7 @@ describe("extractUnits (schema-guided)", () => {
       fields: [
         { name: "title", type: { name: "string", type: stringT, jsonType: "string" } },
         { name: "meta", type: { name: "object", type: objT, fields: [{ name: "label", type: { name: "string", type: stringT } }] } },
-        { name: "id", type: { name: "string", type: stringT, options: { loqua: { translate: false } } } },
+        { name: "id", type: { name: "string", type: stringT, options: { genericTranslation: { translate: false } } } },
       ],
     };
     const s = { get: (n: string) => (n === "post" ? compiled : undefined) };

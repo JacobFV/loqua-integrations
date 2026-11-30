@@ -1,11 +1,11 @@
-import type { LoquaOptions } from "@loqua/core";
+import type { GenericTranslationOptions } from "@generic-translation/core";
 import { type DriveAuth } from "./auth.js";
 import { Drive, MIME, qLit, sourceRevision, type DriveFile } from "./drive.js";
 import { GoogleHttp } from "./http.js";
 import { applyDocRequests, buildDocRequests, docChunks, getDocument, planDoc } from "./docs.js";
 import { applySlideRequests, buildSlideRequests, getPresentation, planSlides, presentationChunks } from "./slides.js";
 import { readSheetCells, writeSheetCells } from "./sheets.js";
-import { MessageTranslator, detectFileFormat, toLoqua, type LoquaInput, type LoquaLike } from "./translate.js";
+import { MessageTranslator, detectFileFormat, toGenericTranslation, type GenericTranslationInput, type GenericTranslationLike } from "./translate.js";
 
 export { DRIVE_SCOPE, signServiceAccountJwt, createTokenProvider } from "./auth.js";
 export type { DriveAuth, ServiceAccountKey, SignJwtOptions } from "./auth.js";
@@ -18,11 +18,11 @@ export { docChunks, buildDocRequests, docSegments } from "./docs.js";
 export { presentationChunks, buildSlideRequests } from "./slides.js";
 export { isTranslatableCell, readSheetCells, colLetters, rangeOrigin } from "./sheets.js";
 export { detectFileFormat, MessageTranslator } from "./translate.js";
-export type { LoquaLike, LoquaInput } from "./translate.js";
+export type { GenericTranslationLike, GenericTranslationInput } from "./translate.js";
 
-export const PROP_SOURCE_ID = "loquaSourceId";
-export const PROP_LOCALE = "loquaLocale";
-export const PROP_REVISION = "loquaSourceRev";
+export const PROP_SOURCE_ID = "genericTranslationSourceId";
+export const PROP_LOCALE = "genericTranslationLocale";
+export const PROP_REVISION = "genericTranslationSourceRev";
 
 export type FileKind = "doc" | "sheet" | "slides" | "file" | "folder" | "unsupported";
 export type Action = "created" | "updated" | "skipped" | "dry-run" | "unsupported" | "error";
@@ -30,8 +30,8 @@ export type Action = "created" | "updated" | "skipped" | "dry-run" | "unsupporte
 export interface DriveTranslateOptions {
   /** OAuth access token (or provider) or service-account credentials. */
   auth: DriveAuth;
-  /** A `Loqua` client (or anything shaped like it) or options to build one. */
-  loqua: LoquaInput;
+  /** A `GenericTranslation` client (or anything shaped like it) or options to build one. */
+  genericTranslation: GenericTranslationInput;
   /** Target locales, e.g. `["es", "fr"]`. */
   locales: string[];
   sourceLocale?: string;
@@ -47,8 +47,8 @@ export interface DriveTranslateOptions {
   propertyStore?: "appProperties" | "properties";
   /** When a Doc/Sheet/Slides copy is stale: trash the old copy after the new one is written (default) or keep it. */
   staleCopies?: "trash" | "keep";
-  /** Override the Loqua `fileFormat` for plain files. */
-  fileFormat?: import("@loqua/core").FileFormat;
+  /** Override the Generic Translation `fileFormat` for plain files. */
+  fileFormat?: import("@generic-translation/core").FileFormat;
   /** Refuse plain files above this size (default 5 MB). */
   maxFileBytes?: number;
   /** Plain-file translation poll settings. */
@@ -78,7 +78,7 @@ export interface TranslateResult {
 interface Env {
   drive: Drive;
   http: GoogleHttp;
-  loqua: LoquaLike;
+  genericTranslation: GenericTranslationLike;
   o: DriveTranslateOptions;
 }
 
@@ -89,7 +89,7 @@ function makeEnv(o: DriveTranslateOptions): Env {
     ...(o.maxRetries !== undefined ? { maxRetries: o.maxRetries } : {}),
     ...(o.retryBaseMs !== undefined ? { retryBaseMs: o.retryBaseMs } : {}),
   });
-  return { drive: new Drive(http), http, loqua: toLoqua(o.loqua), o };
+  return { drive: new Drive(http), http, genericTranslation: toGenericTranslation(o.genericTranslation), o };
 }
 
 export function kindOf(file: DriveFile): FileKind {
@@ -152,7 +152,7 @@ async function translateNative(env: Env, src: DriveFile, kind: "doc" | "sheet" |
     result.targetName = existing.name;
     return;
   }
-  const tr = new MessageTranslator(env.loqua, locale, result.warnings);
+  const tr = new MessageTranslator(env.genericTranslation, locale, result.warnings);
 
   // 1. Read the source, translate everything (fills the cache; nothing is written yet).
   let readSource: () => Promise<number>;
@@ -228,7 +228,7 @@ async function translatePlain(env: Env, src: DriveFile, locale: string, result: 
   const format = o.fileFormat ?? detectFileFormat(src.name, src.mimeType);
   if (!format) {
     result.action = "unsupported";
-    result.error = `No Loqua file format for ${src.name} (${src.mimeType})`;
+    result.error = `No Generic Translation file format for ${src.name} (${src.mimeType})`;
     return;
   }
   const parent = o.targetFolderId ?? src.parents?.[0];
@@ -257,19 +257,19 @@ async function translatePlain(env: Env, src: DriveFile, locale: string, result: 
     result.error = "File looks binary";
     return;
   }
-  const up = await env.loqua.uploadFile({
+  const up = await env.genericTranslation.uploadFile({
     fileName: src.name,
     fileFormat: format,
     content,
     locales: [locale],
     ...(o.sourceLocale ? { sourceLocale: o.sourceLocale } : {}),
   });
-  const job = await env.loqua.waitForJob(up.jobId, { timeoutMs: o.fileTimeoutMs ?? 120_000, ...(o.filePollMs !== undefined ? { intervalMs: o.filePollMs } : {}) });
-  if (job.status === "failed") throw new Error(`Loqua file job failed${job.error ? `: ${job.error}` : ""}`);
+  const job = await env.genericTranslation.waitForJob(up.jobId, { timeoutMs: o.fileTimeoutMs ?? 120_000, ...(o.filePollMs !== undefined ? { intervalMs: o.filePollMs } : {}) });
+  if (job.status === "failed") throw new Error(`Generic Translation file job failed${job.error ? `: ${job.error}` : ""}`);
   const deadline = Date.now() + (o.fileTimeoutMs ?? 120_000);
   let translated: string | undefined;
   for (;;) {
-    const f = await env.loqua.downloadFile(up.fileId, locale);
+    const f = await env.genericTranslation.downloadFile(up.fileId, locale);
     if (f.status === "ready" && f.content !== undefined) {
       translated = f.content;
       break;
@@ -390,4 +390,4 @@ export async function translateDriveFolder(options: TranslateFolderOptions): Pro
   return results.flat();
 }
 
-export type { LoquaOptions };
+export type { GenericTranslationOptions };

@@ -37,7 +37,7 @@ export function qLit(value: string): string {
 }
 
 function multipart(metadata: unknown, mimeType: string, content: string): { body: Uint8Array; contentType: string } {
-  const boundary = `loqua_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+  const boundary = `generic_translation_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
   const enc = new TextEncoder();
   const head = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: ${mimeType}\r\n\r\n`;
   const tail = `\r\n--${boundary}--`;

@@ -20,7 +20,7 @@ export const rawTypes = [
       { name: "author", type: "reference" },
       { name: "website", type: "url" },
       { name: "views", type: "number" },
-      { name: "internalNote", type: "string", options: { loqua: { translate: false } } },
+      { name: "internalNote", type: "string", options: { genericTranslation: { translate: false } } },
       { name: "category", type: "string", options: { list: ["news", "blog"] } },
       { name: "summary", type: "text" },
       { name: "tags", type: "array", of: [{ type: "string" }] },
@@ -33,7 +33,7 @@ export const rawTypes = [
           {
             type: "object",
             name: "section",
-            fields: [{ name: "heading", type: "string" }, { name: "code", type: "string", options: { loqua: { translate: false } } }],
+            fields: [{ name: "heading", type: "string" }, { name: "code", type: "string", options: { genericTranslation: { translate: false } } }],
           },
         ],
       },

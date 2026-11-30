@@ -23,7 +23,7 @@ export interface TranslateStoryOptions {
   translateSlugs?: boolean;
   /** Folder mode: the folder that holds source-language stories (stripped from the target path). */
   sourceFolder?: string;
-  /** Storyblok language code -> Loqua locale code. */
+  /** Storyblok language code -> Generic Translation locale code. */
   localeMap?: Record<string, string>;
   /** Pre-fetched component schemas (skips a request). */
   components?: ComponentMap;
@@ -79,12 +79,12 @@ async function loadStory(client: StoryblokClient, ref: number | string | Story):
 async function translateInto(
   fields: ExtractedField[],
   translator: Translator,
-  loquaLocale: string,
+  genericTranslationLocale: string,
   apply: (f: ExtractedField, value: unknown) => void,
   warnings: string[],
 ): Promise<number> {
   const all = fields.flatMap((f) => f.segments);
-  const translated = all.length ? await translator(all, loquaLocale) : [];
+  const translated = all.length ? await translator(all, genericTranslationLocale) : [];
   if (translated.length !== all.length) throw new Error("Translator returned the wrong number of results");
   let offset = 0;
   let done = 0;
@@ -108,7 +108,7 @@ export async function translateStory(opts: TranslateStoryOptions): Promise<Story
   if (!story.content) return { storyId: story.id, fullSlug: story.full_slug, mode, locales: opts.locales.map((l) => skip(l, "no content")) };
   const components = opts.components ?? (await client.listComponents());
   const targets = opts.locales.filter((l) => l !== opts.sourceLocale);
-  const loquaLocale = (l: string) => opts.localeMap?.[l] ?? l;
+  const genericTranslationLocale = (l: string) => opts.localeMap?.[l] ?? l;
   const extractOpts = { translatableOnly: opts.translatableOnly ?? true };
 
   const result: StoryResult = { storyId: story.id, fullSlug: story.full_slug, mode, locales: [] };
@@ -124,11 +124,11 @@ export async function translateStory(opts: TranslateStoryOptions): Promise<Story
         result.locales.push({ locale, action: "dry-run", fields: fields.length, segments: segCount, warnings });
         continue;
       }
-      const done = await translateInto(fields, translator, loquaLocale(locale), (f, v) => {
+      const done = await translateInto(fields, translator, genericTranslationLocale(locale), (f, v) => {
         f.parent[i18nKey(f.key, locale)] = v;
       }, warnings);
       if (opts.translateSlugs) {
-        const [name] = await translator([{ source: story.name, context: "storyblok:story.name", dataFormat: "STRING" }], loquaLocale(locale));
+        const [name] = await translator([{ source: story.name, context: "storyblok:story.name", dataFormat: "STRING" }], genericTranslationLocale(locale));
         if (name) {
           const existing = (story.translated_slugs ?? []).find((s) => s.lang === locale);
           slugAttrs.push({ ...(existing?.id ? { id: existing.id } : {}), lang: locale, name, path: slugify(name) || story.slug });
@@ -181,13 +181,13 @@ export async function translateStory(opts: TranslateStoryOptions): Promise<Story
       });
       continue;
     }
-    const done = await translateInto(fields, translator, loquaLocale(locale), (f, v) => {
+    const done = await translateInto(fields, translator, genericTranslationLocale(locale), (f, v) => {
       f.parent[f.key] = v;
     }, warnings);
     let name = story.name;
     let slug = story.slug;
     if (opts.translateSlugs) {
-      const [t] = await translator([{ source: story.name, context: "storyblok:story.name", dataFormat: "STRING" }], loquaLocale(locale));
+      const [t] = await translator([{ source: story.name, context: "storyblok:story.name", dataFormat: "STRING" }], genericTranslationLocale(locale));
       if (t) {
         name = t;
         // Keep the slug stable if the existing translated story already has one.

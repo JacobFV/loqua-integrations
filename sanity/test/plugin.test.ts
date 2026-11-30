@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SanityClient } from "sanity";
-import { loquaTranslate } from "../src/plugin/index.js";
+import { genericTranslationTranslate } from "../src/plugin/index.js";
 import { normalizeLocales } from "../src/plugin/config.js";
 import { getTranslationStatus, type SanityClientLike } from "../src/server.js";
 
@@ -11,17 +11,17 @@ export function _assignable(c: SanityClient): SanityClientLike {
 void getTranslationStatus;
 
 describe("plugin", () => {
-  const plugin = (loquaTranslate as any)({ locales: ["es", { id: "fr", title: "French" }], documentTypes: ["article"] });
+  const plugin = (genericTranslationTranslate as any)({ locales: ["es", { id: "fr", title: "French" }], documentTypes: ["article"] });
   it("registers a document action only for configured types, plus a tool", () => {
-    expect(plugin.name).toBe("@loqua/sanity");
+    expect(plugin.name).toBe("@generic-translation/sanity");
     const prev = [() => null] as any[];
     expect(plugin.document.actions(prev, { schemaType: "article" })).toHaveLength(2);
     expect(plugin.document.actions(prev, { schemaType: "other" })).toHaveLength(1);
     expect(plugin.tools).toHaveLength(1);
-    expect(plugin.tools[0]).toMatchObject({ name: "loqua", title: "Loqua" });
+    expect(plugin.tools[0]).toMatchObject({ name: "generic-translation", title: "Generic Translation" });
   });
   it("skips system types by default", () => {
-    const p = (loquaTranslate as any)({ locales: ["es"] });
+    const p = (genericTranslationTranslate as any)({ locales: ["es"] });
     const prev = [] as any[];
     expect(p.document.actions(prev, { schemaType: "sanity.imageAsset" })).toHaveLength(0);
     expect(p.document.actions(prev, { schemaType: "translation.metadata" })).toHaveLength(0);

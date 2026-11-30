@@ -10,7 +10,7 @@ export default defineConfig([
     sourcemap: true,
     target: "es2022",
     platform: "neutral",
-    external: ["@loqua/core"],
+    external: ["@generic-translation/core"],
   },
   {
     // CLI: Node only.
@@ -22,6 +22,6 @@ export default defineConfig([
     target: "node20",
     platform: "node",
     banner: { js: "#!/usr/bin/env node" },
-    external: ["@loqua/core"],
+    external: ["@generic-translation/core"],
   },
 ]);

@@ -1,14 +1,14 @@
-import { messagesCompatible, type Loqua } from "@loqua/core";
+import { messagesCompatible, type GenericTranslation } from "@generic-translation/core";
 import { applyTranslations, extractUnits } from "./walk.js";
 import type { TranslateInput, TranslateOutput, Translator, Unit, Warning, WalkOptions } from "./types.js";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-/** Build a {@link Translator} backed by the Loqua `/translate` route. */
-export function loquaTranslator(loqua: Pick<Loqua, "translateMany">, sourceLocale?: string): Translator {
+/** Build a {@link Translator} backed by the Generic Translation `/translate` route. */
+export function genericTranslationTranslator(genericTranslation: Pick<GenericTranslation, "translateMany">, sourceLocale?: string): Translator {
   void sourceLocale;
   return async (inputs, targetLocale) => {
-    const results = await loqua.translateMany(
+    const results = await genericTranslation.translateMany(
       inputs.map((i) => ({
         source: i.source,
         ...(i.context ? { context: i.context } : {}),

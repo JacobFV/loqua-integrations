@@ -87,7 +87,7 @@ describe("Slides", () => {
       "[es:Page ][es: of deck]",
     ]);
     // body paragraphs are separate messages
-    expect(t.loqua.sent.map((s) => s.source)).toContain("First point");
+    expect(t.genericTranslation.sent.map((s) => s.source)).toContain("First point");
     expect(texts[2]!.runs.map((x) => x.style)).toEqual([{}, link, {}]);
     expect(texts[4]!.runs.map((x) => x.style)).toEqual([bold, {}]);
     // source untouched; autoText element still there
@@ -109,11 +109,11 @@ describe("Slides", () => {
 });
 
 describe("plain files", () => {
-  it("sends content through Loqua /files with the right format and creates `name (es).ext` next to the source", async () => {
+  it("sends content through Generic Translation /files with the right format and creates `name (es).ext` next to the source", async () => {
     const t = setup();
     const src = t.g.add({ name: "readme.md", mimeType: "text/markdown", parents: ["dir"], text: "# Title\n\nHello\n" });
     const [r] = await t.file(src.id);
-    expect(t.loqua.uploads[0]).toMatchObject({ fileName: "readme.md", fileFormat: "md", locales: ["es"], content: "# Title\n\nHello\n" });
+    expect(t.genericTranslation.uploads[0]).toMatchObject({ fileName: "readme.md", fileFormat: "md", locales: ["es"], content: "# Title\n\nHello\n" });
     expect(r).toMatchObject({ action: "created", targetName: "readme (es).md" });
     const out = t.g.files.get(r!.targetId!)!;
     expect(out).toMatchObject({ parents: ["dir"], mimeType: "text/markdown", text: "[es] # Title\n\n[es] Hello\n" });
@@ -123,7 +123,7 @@ describe("plain files", () => {
     const t = setup();
     const src = t.g.add({ name: "a.json", mimeType: "application/json", text: '{"a":"b"}' });
     const [a] = await t.file(src.id);
-    expect(t.loqua.uploads[0]!.fileFormat).toBe("json");
+    expect(t.genericTranslation.uploads[0]!.fileFormat).toBe("json");
     expect((await t.file(src.id))[0]!.action).toBe("skipped");
     src.text = '{"a":"c"}';
     t.g.touch(src);
@@ -138,7 +138,7 @@ describe("plain files", () => {
     const mk = (name: string, mimeType: string, text = "hello") => t.g.add({ name, mimeType, text }).id;
     for (const [name, mime, fmt] of [["x.yml", "application/octet-stream", "yaml"], ["s.srt", "application/x-subrip", "srt"], ["p.html", "text/html", "html"], ["noext", "text/plain", "txt"], ["m.po", "text/x-gettext", "po"]] as const) {
       await t.file(mk(name, mime));
-      expect(t.loqua.uploads.at(-1)!.fileFormat).toBe(fmt);
+      expect(t.genericTranslation.uploads.at(-1)!.fileFormat).toBe(fmt);
     }
     expect((await t.file(mk("bin.txt", "text/plain", "a\u0000b")))[0]).toMatchObject({ action: "unsupported", error: "File looks binary" });
     const big = t.g.add({ name: "big.txt", mimeType: "text/plain", text: "x".repeat(50) });

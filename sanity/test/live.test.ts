@@ -1,13 +1,13 @@
-import { Loqua, DEFAULT_BASE_URL } from "@loqua/core";
+import { GenericTranslation, DEFAULT_BASE_URL } from "@generic-translation/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { extractUnits, loquaTranslator, translateTree } from "../src/core/index.js";
+import { extractUnits, genericTranslationTranslator, translateTree } from "../src/core/index.js";
 import { translateDocument } from "../src/server.js";
 import { FakeClient } from "./helpers/fake-client.js";
 import { articleDoc, schema } from "./helpers/fixtures.js";
 
-/** Opt-in: LOQUA_LIVE=1 pnpm test -- test/live.test.ts. Hits the real Loqua API with a throwaway account. */
-const live = process.env.LOQUA_LIVE === "1";
-const base = process.env.LOQUA_API_URL ?? DEFAULT_BASE_URL;
+/** Opt-in: GENERIC_TRANSLATION_LIVE=1 pnpm test -- test/live.test.ts. Hits the real Generic Translation API with a throwaway account. */
+const live = process.env.GENERIC_TRANSLATION_LIVE === "1";
+const base = process.env.GENERIC_TRANSLATION_API_URL ?? DEFAULT_BASE_URL;
 
 async function api(path: string, init: RequestInit & { token?: string } = {}) {
   const res = await fetch(base + path, {
@@ -19,10 +19,10 @@ async function api(path: string, init: RequestInit & { token?: string } = {}) {
   return text ? JSON.parse(text) : {};
 }
 
-describe.skipIf(!live)("live: Loqua translate/reassemble for Sanity content", () => {
+describe.skipIf(!live)("live: Generic Translation translate/reassemble for Sanity content", () => {
   let session = "";
   let projectId = "";
-  let loqua: Loqua;
+  let genericTranslation: GenericTranslation;
 
   beforeAll(async () => {
     const stamp = `${Date.now()}${Math.floor(Math.random() * 1e6)}`;
@@ -37,7 +37,7 @@ describe.skipIf(!live)("live: Loqua translate/reassemble for Sanity content", ()
     });
     projectId = project.id;
     const key = await api(`/v1/projects/${projectId}/keys`, { method: "POST", token: session, body: JSON.stringify({ name: "live" }) });
-    loqua = new Loqua({ apiKey: key.key, projectId, baseUrl: base, sourceLocale: "en" });
+    genericTranslation = new GenericTranslation({ apiKey: key.key, projectId, baseUrl: base, sourceLocale: "en" });
   }, 60000);
 
   afterAll(async () => {
@@ -46,7 +46,7 @@ describe.skipIf(!live)("live: Loqua translate/reassemble for Sanity content", ()
 
   it("translates a fixture article and reassembles Portable Text with marks intact", async () => {
     const doc = articleDoc();
-    const r = await translateTree(doc, { translator: loquaTranslator(loqua), targetLocale: "es", schema });
+    const r = await translateTree(doc, { translator: genericTranslationTranslator(genericTranslation), targetLocale: "es", schema });
     expect(r.warnings).toEqual([]);
     expect(r.units.length).toBeGreaterThan(10);
     expect(r.doc.title).not.toBe(doc.title);
@@ -71,7 +71,7 @@ describe.skipIf(!live)("live: Loqua translate/reassemble for Sanity content", ()
 
   it("writes a translated sibling through translateDocument (fake Sanity store, real translator)", async () => {
     const c = new FakeClient([articleDoc()]);
-    const res = await translateDocument(c, "article-1", { locales: ["es"], loqua, schema });
+    const res = await translateDocument(c, "article-1", { locales: ["es"], genericTranslation, schema });
     expect(res.results[0]).toMatchObject({ locale: "es", status: "created" });
     expect(c.docs.get("drafts.article-1__i18n_es").language).toBe("es");
     expect(extractUnits(c.docs.get("drafts.article-1__i18n_es"), { schema }).length).toBeGreaterThan(10);

@@ -1,18 +1,18 @@
-import { Loqua, type FileFormat, type LoquaOptions, type TranslateRequest, type TranslationResult } from "@loqua/core";
+import { GenericTranslation, type FileFormat, type GenericTranslationOptions, type TranslateRequest, type TranslationResult } from "@generic-translation/core";
 
-/** The subset of `Loqua` this package uses (so tests and callers can inject a fake). */
-export interface LoquaLike {
+/** The subset of `GenericTranslation` this package uses (so tests and callers can inject a fake). */
+export interface GenericTranslationLike {
   translateMany(requests: TranslateRequest[], targetLocale: string): Promise<TranslationResult[]>;
-  uploadFile: Loqua["uploadFile"];
-  waitForJob: Loqua["waitForJob"];
-  downloadFile: Loqua["downloadFile"];
+  uploadFile: GenericTranslation["uploadFile"];
+  waitForJob: GenericTranslation["waitForJob"];
+  downloadFile: GenericTranslation["downloadFile"];
 }
 
-export type LoquaInput = LoquaLike | LoquaOptions;
+export type GenericTranslationInput = GenericTranslationLike | GenericTranslationOptions;
 
-export function toLoqua(input: LoquaInput): LoquaLike {
-  if (typeof (input as LoquaLike).translateMany === "function") return input as LoquaLike;
-  return new Loqua(input as LoquaOptions);
+export function toGenericTranslation(input: GenericTranslationInput): GenericTranslationLike {
+  if (typeof (input as GenericTranslationLike).translateMany === "function") return input as GenericTranslationLike;
+  return new GenericTranslation(input as GenericTranslationOptions);
 }
 
 /** Translates ICU messages with a per-locale cache, so repeated strings are sent once. */
@@ -20,7 +20,7 @@ export class MessageTranslator {
   private cache = new Map<string, string | undefined>();
   sent = 0;
   constructor(
-    private loqua: LoquaLike,
+    private genericTranslation: GenericTranslationLike,
     private locale: string,
     private warnings: string[],
   ) {}
@@ -30,7 +30,7 @@ export class MessageTranslator {
     const pending = [...new Set(messages.filter((m) => !this.cache.has(m)))];
     if (pending.length) {
       this.sent += pending.length;
-      const results = await this.loqua.translateMany(
+      const results = await this.genericTranslation.translateMany(
         pending.map((source) => ({ source })),
         this.locale,
       );
@@ -39,7 +39,7 @@ export class MessageTranslator {
         if (r?.success && typeof r.translation === "string") this.cache.set(m, r.translation);
         else {
           this.cache.set(m, undefined);
-          this.warnings.push(`Loqua could not translate ${JSON.stringify(m.slice(0, 50))}${r?.error ? `: ${r.error}` : ""}`);
+          this.warnings.push(`Generic Translation could not translate ${JSON.stringify(m.slice(0, 50))}${r?.error ? `: ${r.error}` : ""}`);
         }
       });
     }

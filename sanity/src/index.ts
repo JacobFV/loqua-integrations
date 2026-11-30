@@ -1,3 +1,3 @@
-export { loquaTranslate, createTranslateAction } from "./plugin/index.js";
-export type { LoquaPluginConfig, LoquaLocale, LoquaProxyConfig } from "./plugin/index.js";
-export { useLoqua, useLoquaSecrets, secretsDocId, TranslateDialog, LoquaTool, ConnectionSettings } from "./plugin/index.js";
+export { genericTranslationTranslate, createTranslateAction } from "./plugin/index.js";
+export type { GenericTranslationPluginConfig, GenericTranslationLocale, GenericTranslationProxyConfig } from "./plugin/index.js";
+export { useGenericTranslation, useGenericTranslationSecrets, secretsDocId, TranslateDialog, GenericTranslationTool, ConnectionSettings } from "./plugin/index.js";

@@ -104,11 +104,11 @@ describe("translateDocument: document model", () => {
     await expect(translateDocument(new FakeClient([articleDoc()]), "article-1", { locales: ["es"] })).rejects.toThrow(/translator/);
   });
 
-  it("accepts a Loqua-like client", async () => {
+  it("accepts a Generic Translation-like client", async () => {
     const c = new FakeClient([{ _id: "a", _type: "x", title: "Hello" }]);
     await translateDocument(c, "a", {
       locales: ["es"], layout: "sibling",
-      loqua: { translateMany: async (reqs) => reqs.map((r) => ({ hash: "h", success: true, cached: false, translation: "ES " + r.source })) },
+      genericTranslation: { translateMany: async (reqs) => reqs.map((r) => ({ hash: "h", success: true, cached: false, translation: "ES " + r.source })) },
     });
     expect(c.docs.get("drafts.a__i18n_es").title).toBe("ES Hello");
   });

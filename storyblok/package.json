@@ -1,16 +1,16 @@
 {
-  "name": "@loqua/storyblok",
+  "name": "@generic-translation/storyblok",
   "version": "0.1.0",
-  "description": "Translate Storyblok stories with Loqua: field-level and folder-level translation, a Management API client, a CLI and a webhook handler.",
+  "description": "Translate Storyblok stories with Generic Translation: field-level and folder-level translation, a Management API client, a CLI and a webhook handler.",
   "license": "MIT",
-  "homepage": "https://github.com/JacobFV/loqua-integrations/tree/main/storyblok#readme",
+  "homepage": "https://github.com/generic-translation/generic-translation-integrations/tree/main/storyblok#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JacobFV/loqua-integrations.git",
+    "url": "git+https://github.com/generic-translation/generic-translation-integrations.git",
     "directory": "storyblok"
   },
   "bugs": {
-    "url": "https://github.com/JacobFV/loqua-integrations/issues"
+    "url": "https://github.com/generic-translation/generic-translation-integrations/issues"
   },
   "publishConfig": {
     "access": "public"
@@ -34,7 +34,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "loqua-storyblok": "./dist/cli.js"
+    "generic-translation-storyblok": "./dist/cli.js"
   },
   "files": [
     "dist",
@@ -52,7 +52,7 @@
     "prepublishOnly": "pnpm build && pnpm test"
   },
   "dependencies": {
-    "@loqua/core": "^0.1.0"
+    "@generic-translation/core": "^0.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -66,6 +66,6 @@
     "l10n",
     "translation",
     "cms",
-    "loqua"
+    "generic-translation"
   ]
 }

@@ -1,4 +1,4 @@
-import { escapeMessage, parseMessage, type MessageNode } from "@loqua/core";
+import { escapeMessage, parseMessage, type MessageNode } from "@generic-translation/core";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 

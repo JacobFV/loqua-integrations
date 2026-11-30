@@ -1,4 +1,4 @@
-import { escapeMessage, parseMessage } from "@loqua/core";
+import { escapeMessage, parseMessage } from "@generic-translation/core";
 import {
   collectBlocks,
   collectEmbeddedBloks,

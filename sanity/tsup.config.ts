@@ -9,5 +9,5 @@ export default defineConfig({
   target: "es2020",
   platform: "neutral",
   treeshake: true,
-  external: ["react", "react-dom", "sanity", "@sanity/ui", "@sanity/icons", "@sanity/studio-secrets", "@loqua/core"],
+  external: ["react", "react-dom", "sanity", "@sanity/ui", "@sanity/icons", "@sanity/studio-secrets", "@generic-translation/core"],
 });

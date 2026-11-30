@@ -22,7 +22,7 @@ jobs:
       - name: Checkout core
         uses: actions/checkout@v4
         with:
-          repository: JacobFV/loqua-core
+          repository: generic-translation/generic-translation-core
           path: packages/core
 
       - uses: pnpm/action-setup@v4

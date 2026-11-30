@@ -1,7 +1,7 @@
-import { escapeMessage, parseMessage, type MessageNode, type TranslateRequest, type TranslationResult, type UploadFileBody } from "@loqua/core";
-import type { LoquaLike } from "../../src/index.js";
+import { escapeMessage, parseMessage, type MessageNode, type TranslateRequest, type TranslationResult, type UploadFileBody } from "@generic-translation/core";
+import type { GenericTranslationLike } from "../../src/index.js";
 
-export interface FakeLoquaOptions {
+export interface FakeGenericTranslationOptions {
   /** Reverse the order of top-level nodes (reorders tags). */
   reverse?: boolean;
   /** Wrap text as `[loc:text]`; default true. */
@@ -27,10 +27,10 @@ function ser(nodes: MessageNode[], wrap: (t: string) => string, dropTags: boolea
     .join("");
 }
 
-export class FakeLoqua implements LoquaLike {
+export class FakeGenericTranslation implements GenericTranslationLike {
   sent: { source: string; locale: string }[] = [];
   uploads: UploadFileBody[] = [];
-  constructor(public opts: FakeLoquaOptions = {}) {}
+  constructor(public opts: FakeGenericTranslationOptions = {}) {}
 
   translateOne(source: string, locale: string): string {
     let nodes = parseMessage(source);

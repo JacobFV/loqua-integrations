@@ -92,12 +92,12 @@ describe("pickLocalized / mergeLocalized", () => {
     const { doc: m } = mergeLocalized(d, { t: "B" }, "es", lo);
     expect(m.t[1]).toEqual({ _key: "es", _type: "internationalizedArrayStringValue", value: "B" });
   });
-  it("honours loqua translate:false from the schema while picking", () => {
+  it("honours generic-translation translate:false from the schema while picking", () => {
     const schema = {
       get: (n: string) =>
         n === "page"
           ? { name: "page", type: "document", fields: [
-              { name: "title", type: "object", fields: [], options: { loqua: { translate: false } } },
+              { name: "title", type: "object", fields: [], options: { genericTranslation: { translate: false } } },
               { name: "subtitle", type: "object", fields: [] },
             ] }
           : undefined,

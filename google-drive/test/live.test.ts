@@ -1,18 +1,18 @@
 /**
- * Opt-in: LOQUA_LIVE=1 pnpm test
+ * Opt-in: GENERIC_TRANSLATION_LIVE=1 pnpm test
  * Sends content extracted from fixture Docs / Sheets / Slides / plain-file data (served by the in-memory
- * Google fake) through the REAL Loqua API: a throwaway @example.com user, project and key are created
+ * Google fake) through the REAL Generic Translation API: a throwaway @example.com user, project and key are created
  * and the project is deleted afterwards. Nothing here touches Google.
  */
-import { Loqua } from "@loqua/core";
+import { GenericTranslation } from "@generic-translation/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { translateDriveFile } from "../src/index.js";
 import { FakeGoogle, fakeFetch, M } from "./fake/google.js";
 import { makeDoc, paragraphsOf, renderDoc } from "./fake/docmodel.js";
 import { slideText, slideTexts } from "./fake/slidemodel.js";
 
-const BASE = process.env.LOQUA_API_URL ?? "https://loqua-api.jacobfv123.workers.dev";
-const live = process.env.LOQUA_LIVE === "1";
+const BASE = process.env.GENERIC_TRANSLATION_API_URL ?? "https://generic-translation-api.jacobfv123.workers.dev";
+const live = process.env.GENERIC_TRANSLATION_LIVE === "1";
 
 async function api<T>(method: string, path: string, token?: string, body?: unknown): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
@@ -25,7 +25,7 @@ async function api<T>(method: string, path: string, token?: string, body?: unkno
   return (text ? JSON.parse(text) : {}) as T;
 }
 
-describe.skipIf(!live)("live Loqua API (LOQUA_LIVE=1)", () => {
+describe.skipIf(!live)("live Generic Translation API (GENERIC_TRANSLATION_LIVE=1)", () => {
   let session = "";
   let projectId = "";
   let apiKey = "";
@@ -65,8 +65,8 @@ describe.skipIf(!live)("live Loqua API (LOQUA_LIVE=1)", () => {
     const deck = g.add({ name: "Pitch", mimeType: M.slides, slides: { slides: [{ objectId: "s", elements: [{ objectId: "t", text: slideText([[{ text: "Fast ", style: {} }, { text: "and simple", style: bold }]]) }] }] } });
     const md = g.add({ name: "guide.md", mimeType: "text/markdown", text: "# Getting started\n\nInstall the app and open the settings page.\n" });
 
-    const loqua = new Loqua({ apiKey, baseUrl: BASE });
-    const common = { auth: { accessToken: "fake" }, loqua, locales: ["es"], sourceLocale: "en", fetch: fakeFetch(g), filePollMs: 1500 };
+    const genericTranslation = new GenericTranslation({ apiKey, baseUrl: BASE });
+    const common = { auth: { accessToken: "fake" }, genericTranslation, locales: ["es"], sourceLocale: "en", fetch: fakeFetch(g), filePollMs: 1500 };
     // The fake checks the bearer token against g.token.
     g.token = "fake";
 

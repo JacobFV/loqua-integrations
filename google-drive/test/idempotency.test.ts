@@ -81,7 +81,7 @@ describe("idempotency and Drive behaviour", () => {
     const t = setup();
     const src = t.addDoc("Doc", [{ p: "Hello" }]);
     const [a] = await t.file(src.id, { propertyStore: "properties" });
-    expect(t.g.files.get(a!.targetId!)!.properties?.loquaLocale).toBe("es");
+    expect(t.g.files.get(a!.targetId!)!.properties?.genericTranslationLocale).toBe("es");
     const [b] = await t.file(src.id, { propertyStore: "properties" });
     expect(b!.action).toBe("skipped");
   });

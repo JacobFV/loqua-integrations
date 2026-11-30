@@ -1,4 +1,4 @@
-import { escapeMessage, parseMessage, type MessageNode } from "@loqua/core";
+import { escapeMessage, parseMessage, type MessageNode } from "@generic-translation/core";
 import type { TranslateInput, Translator } from "../../src/core/index.js";
 
 function ser(nodes: MessageNode[], f: (t: string) => string): string {

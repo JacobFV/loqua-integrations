@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GoogleHttp, createTokenProvider, signServiceAccountJwt, translateDriveFile } from "../src/index.js";
 import { FakeGoogle, fakeFetch, M } from "./fake/google.js";
-import { FakeLoqua } from "./fake/loqua.js";
+import { FakeGenericTranslation } from "./fake/generic-translation.js";
 import { makeDoc } from "./fake/docmodel.js";
 
 async function keypair() {
@@ -75,7 +75,7 @@ describe("service-account auth", () => {
     const [r] = await translateDriveFile({
       fileId: src.id,
       auth: { serviceAccount: { client_email: "sa@x", private_key: pem } },
-      loqua: new FakeLoqua(),
+      genericTranslation: new FakeGenericTranslation(),
       locales: ["es"],
       fetch: fakeFetch(g),
     });

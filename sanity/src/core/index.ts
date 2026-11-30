@@ -10,7 +10,7 @@ export {
   type LocalizedKind, type LocalizedOptions, type PickOptions,
 } from "./localized.js";
 export {
-  translateTree, loquaTranslator, type TranslateTreeOptions, type TranslateTreeResult,
+  translateTree, genericTranslationTranslator, type TranslateTreeOptions, type TranslateTreeResult,
 } from "./translate.js";
 export {
   baseId, draftId, isDraftId, translatedId, parseTranslatedId, buildTranslatedDocument, upsertMetadata, metadataIds,

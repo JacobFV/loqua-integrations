@@ -1,15 +1,15 @@
-# @loqua/storyblok
+# @generic-translation/storyblok
 
-Translate [Storyblok](https://www.storyblok.com) stories with [Loqua](https://loqua-web.jacobfv123.workers.dev).
-It reads stories and component schemas through the Management API, sends the translatable text to Loqua
+Translate [Storyblok](https://www.storyblok.com) stories with [Generic Translation](https://generic-translation.pages.dev).
+It reads stories and component schemas through the Management API, sends the translatable text to Generic Translation
 (keeping rich-text formatting intact), and writes the result back as field-level translations or as
 copies inside language folders.
 
 - Fetch-only, no Storyblok SDK. The library entry runs on Node 20+ and Cloudflare Workers.
-- A CLI (`loqua-storyblok`) and a Fetch-API webhook handler for "story published".
+- A CLI (`generic-translation-storyblok`) and a Fetch-API webhook handler for "story published".
 
-> Not on npm yet. Until `@loqua/*` is published, link it from a checkout of
-> [`loqua-integrations`](https://github.com/JacobFV/loqua-integrations).
+> Not on npm yet. Until `@generic-translation/*` is published, link it from a checkout of
+> [`generic-translation-integrations`](https://github.com/generic-translation/generic-translation-integrations).
 
 ## What was and was not verified
 
@@ -18,7 +18,7 @@ been run against Storyblok's servers.
 
 | Verified for real | Not verified against Storyblok |
 | --- | --- |
-| The Loqua half: a test (`LOQUA_LIVE=1`) sends text extracted from a fixture story to the live Loqua API, reassembles it, and checks marks, link attrs, hard breaks and untouched code blocks survive. It passed once. | Every Management API call: endpoints, query params, request/response bodies, auth headers, pagination headers, rate-limit behaviour. Written from Storyblok's documentation and from memory of the API shape, tested only against an in-memory fake that returns those same shapes. |
+| The Generic Translation half: a test (`GENERIC_TRANSLATION_LIVE=1`) sends text extracted from a fixture story to the live Generic Translation API, reassembles it, and checks marks, link attrs, hard breaks and untouched code blocks survive. It passed once. | Every Management API call: endpoints, query params, request/response bodies, auth headers, pagination headers, rate-limit behaviour. Written from Storyblok's documentation and from memory of the API shape, tested only against an in-memory fake that returns those same shapes. |
 | Extraction, richtext tag encoding, reassembly, field vs folder logic, retry/pagination/concurrency, webhook signature maths (against Node's `crypto`). | That a story written with `field__i18n__<lang>` keys or `translated_slugs_attributes` displays correctly in the Visual Editor. |
 | | Folder mode: creating folders, `group_id` linking of translated stories as alternates, `with_slug` lookups. |
 | | The webhook payload field names (`action`, `story_id`, `space_id`, `full_slug`) and that Storyblok signs with HMAC-SHA1 of the raw body in `webhook-signature` (documented, but the header is only sent if a secret is set in the webhook). |
@@ -30,21 +30,21 @@ Please try `--dry-run` first, and use a duplicate/sandbox space before a product
 ## Install
 
 ```sh
-npm install @loqua/storyblok
+npm install @generic-translation/storyblok
 ```
 
 ## CLI
 
 ```sh
 export STORYBLOK_TOKEN=...        # personal access token (or STORYBLOK_OAUTH_TOKEN)
-export LOQUA_API_KEY=lq-api-...   # needs translations:generate
+export GENERIC_TRANSLATION_API_KEY=gt-api-...   # needs translations:generate
 
 # preview
-loqua-storyblok translate --space 123456 --story home --locales es,fr --dry-run
+generic-translation-storyblok translate --space 123456 --story home --locales es,fr --dry-run
 # field-level, whole space
-loqua-storyblok translate --space 123456 --all --locales es,fr --source en
+generic-translation-storyblok translate --space 123456 --all --locales es,fr --source en
 # folder-level, source stories under en/
-loqua-storyblok translate --space 123456 --all --locales es --mode folder --source-folder en
+generic-translation-storyblok translate --space 123456 --all --locales es --mode folder --source-folder en
 ```
 
 Flags: `--story <id|full-slug>` or `--all`, `--locales`, `--source`, `--mode field|folder`, `--source-folder`,
@@ -54,11 +54,11 @@ Flags: `--story <id|full-slug>` or `--all`, `--locales`, `--source`, `--mode fie
 ## Library
 
 ```ts
-import { Loqua } from "@loqua/core";
-import { StoryblokClient, loquaTranslator, translateStory, translateSpace } from "@loqua/storyblok";
+import { GenericTranslation } from "@generic-translation/core";
+import { StoryblokClient, genericTranslationTranslator, translateStory, translateSpace } from "@generic-translation/storyblok";
 
 const client = new StoryblokClient({ spaceId: 123456, token: process.env.STORYBLOK_TOKEN!, region: "eu" });
-const translator = loquaTranslator(new Loqua({ apiKey: process.env.LOQUA_API_KEY }));
+const translator = genericTranslationTranslator(new GenericTranslation({ apiKey: process.env.GENERIC_TRANSLATION_API_KEY }));
 
 await translateStory({ client, translator, story: "home", locales: ["es", "fr"], mode: "field" });
 
@@ -70,7 +70,7 @@ const report = await translateSpace({
 
 Lower-level pieces are exported too: `extractFields(content, components)` (segments plus a `rebuild`),
 `encodeInline`/`decodeInline` for richtext, `StoryblokClient` methods, and your own `Translator`
-(`(segments, locale) => Promise<(string | undefined)[]>`) if you do not want Loqua.
+(`(segments, locale) => Promise<(string | undefined)[]>`) if you do not want Generic Translation.
 
 ### What gets translated
 
@@ -88,7 +88,7 @@ and custom fields are left alone.
   onto whatever order the translator returns. A translation that drops or invents tags is rejected and
   that block keeps its source text (reported as a warning). Code blocks are skipped.
 
-If Loqua cannot translate a field, that field is left untouched and a warning is returned.
+If Generic Translation cannot translate a field, that field is left untouched and a warning is returned.
 
 ### Modes
 
@@ -103,7 +103,7 @@ Re-runs are idempotent: nothing is written when the result equals what is stored
 ### Webhook
 
 ```ts
-import { createStoryblokWebhookHandler } from "@loqua/storyblok";
+import { createStoryblokWebhookHandler } from "@generic-translation/storyblok";
 
 const handler = createStoryblokWebhookHandler({
   client, translator, locales: ["es", "fr"], secret: process.env.STORYBLOK_WEBHOOK_SECRET!,
@@ -120,7 +120,7 @@ as draft.
 
 ```sh
 pnpm install && pnpm build && pnpm test && pnpm typecheck
-LOQUA_LIVE=1 pnpm test      # also runs the real-Loqua test
+GENERIC_TRANSLATION_LIVE=1 pnpm test      # also runs the real-Generic Translation test
 ```
 
 MIT

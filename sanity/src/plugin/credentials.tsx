@@ -1,9 +1,9 @@
-import { Loqua } from "@loqua/core";
+import { GenericTranslation } from "@generic-translation/core";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useClient } from "sanity";
-import { DEFAULT_API_VERSION, type LoquaPluginConfig } from "./config.js";
+import { DEFAULT_API_VERSION, type GenericTranslationPluginConfig } from "./config.js";
 
-export interface LoquaSecrets {
+export interface GenericTranslationSecrets {
   apiKey?: string;
   projectId?: string;
 }
@@ -13,21 +13,21 @@ export function secretsDocId(namespace: string): string {
   return `secrets.${namespace}`;
 }
 
-export function useLoquaSecrets(config: LoquaPluginConfig) {
-  const namespace = config.loqua?.secretsNamespace ?? "loqua";
+export function useGenericTranslationSecrets(config: GenericTranslationPluginConfig) {
+  const namespace = config.genericTranslation?.secretsNamespace ?? "generic-translation";
   const client = useClient({ apiVersion: config.apiVersion ?? DEFAULT_API_VERSION });
-  const [state, setState] = useState<{ loading: boolean; secrets?: LoquaSecrets; error?: string }>({ loading: true });
+  const [state, setState] = useState<{ loading: boolean; secrets?: GenericTranslationSecrets; error?: string }>({ loading: true });
 
   const load = useCallback(() => {
     client
       .getDocument(secretsDocId(namespace))
-      .then((doc) => setState({ loading: false, secrets: ((doc as { secrets?: LoquaSecrets } | undefined)?.secrets) ?? {} }))
+      .then((doc) => setState({ loading: false, secrets: ((doc as { secrets?: GenericTranslationSecrets } | undefined)?.secrets) ?? {} }))
       .catch((e: Error) => setState({ loading: false, secrets: {}, error: e.message }));
   }, [client, namespace]);
   useEffect(load, [load]);
 
   const save = useCallback(
-    async (secrets: LoquaSecrets) => {
+    async (secrets: GenericTranslationSecrets) => {
       const id = secretsDocId(namespace);
       await client
         .transaction()
@@ -41,16 +41,16 @@ export function useLoquaSecrets(config: LoquaPluginConfig) {
   return { ...state, save };
 }
 
-export type LoquaConnection =
+export type GenericTranslationConnection =
   | { status: "loading" }
   | { status: "missing" }
-  | { status: "ready"; loqua: Loqua; source: "proxy" | "secrets" | "config" };
+  | { status: "ready"; genericTranslation: GenericTranslation; source: "proxy" | "secrets" | "config" };
 
-/** Resolve a Loqua client: proxy first, then a config key, then the secrets document. */
-export function useLoqua(config: LoquaPluginConfig): LoquaConnection {
-  const { loading, secrets } = useLoquaSecrets(config);
-  const lc = config.loqua;
-  return useMemo<LoquaConnection>(() => {
+/** Resolve a Generic Translation client: proxy first, then a config key, then the secrets document. */
+export function useGenericTranslation(config: GenericTranslationPluginConfig): GenericTranslationConnection {
+  const { loading, secrets } = useGenericTranslationSecrets(config);
+  const lc = config.genericTranslation;
+  return useMemo<GenericTranslationConnection>(() => {
     if (lc?.proxy) {
       const proxy = lc.proxy;
       const proxied: typeof fetch = async (input, init) => {
@@ -64,7 +64,7 @@ export function useLoqua(config: LoquaPluginConfig): LoquaConnection {
       return {
         status: "ready",
         source: "proxy",
-        loqua: new Loqua({
+        genericTranslation: new GenericTranslation({
           baseUrl: proxy.url,
           apiKey: "proxy",
           fetch: proxied,
@@ -76,7 +76,7 @@ export function useLoqua(config: LoquaPluginConfig): LoquaConnection {
       return {
         status: "ready",
         source: "config",
-        loqua: new Loqua({ apiKey: lc.apiKey, ...(lc.baseUrl ? { baseUrl: lc.baseUrl } : {}), ...(lc.projectId ? { projectId: lc.projectId } : {}) }),
+        genericTranslation: new GenericTranslation({ apiKey: lc.apiKey, ...(lc.baseUrl ? { baseUrl: lc.baseUrl } : {}), ...(lc.projectId ? { projectId: lc.projectId } : {}) }),
       };
     }
     if (loading) return { status: "loading" };
@@ -85,7 +85,7 @@ export function useLoqua(config: LoquaPluginConfig): LoquaConnection {
       return {
         status: "ready",
         source: "secrets",
-        loqua: new Loqua({
+        genericTranslation: new GenericTranslation({
           apiKey: secrets.apiKey,
           ...(lc?.baseUrl ? { baseUrl: lc.baseUrl } : {}),
           ...(projectId ? { projectId } : {}),

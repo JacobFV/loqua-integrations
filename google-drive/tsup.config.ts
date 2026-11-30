@@ -10,7 +10,7 @@ export default defineConfig([
     target: "es2022",
     platform: "neutral",
     treeshake: true,
-    external: ["@loqua/core"],
+    external: ["@generic-translation/core"],
   },
   {
     entry: { cli: "src/cli.ts" },
@@ -20,6 +20,6 @@ export default defineConfig([
     target: "es2022",
     platform: "node",
     banner: { js: "#!/usr/bin/env node" },
-    external: ["@loqua/core"],
+    external: ["@generic-translation/core"],
   },
 ]);

@@ -1,4 +1,4 @@
-import { escapeMessage, messagesCompatible, parseMessage, type MessageNode } from "@loqua/core";
+import { escapeMessage, messagesCompatible, parseMessage, type MessageNode } from "@generic-translation/core";
 
 /**
  * Shared text-run machinery for Docs and Slides.

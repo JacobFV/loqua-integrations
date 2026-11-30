@@ -1,15 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { Loqua } from "@loqua/core";
-import { loquaTranslator, StoryblokClient, translateStory } from "../src/index.js";
+import { GenericTranslation } from "@generic-translation/core";
+import { genericTranslationTranslator, StoryblokClient, translateStory } from "../src/index.js";
 import { fakeStoryblok, sourceStory } from "./helpers.js";
 
 /**
- * Opt-in: LOQUA_LIVE=1 pnpm test. Exercises the REAL Loqua API (the Storyblok
+ * Opt-in: GENERIC_TRANSLATION_LIVE=1 pnpm test. Exercises the REAL Generic Translation API (the Storyblok
  * side stays an in-memory fake). Signs up a throwaway @example.com user,
  * creates a project + key, and deletes the project afterwards.
  */
-const BASE = process.env.LOQUA_API_URL ?? "https://loqua-api.jacobfv123.workers.dev";
-const live = process.env.LOQUA_LIVE === "1";
+const BASE = process.env.GENERIC_TRANSLATION_API_URL ?? "https://generic-translation-api.jacobfv123.workers.dev";
+const live = process.env.GENERIC_TRANSLATION_LIVE === "1";
 
 async function api(method: string, path: string, token?: string, body?: unknown): Promise<any> {
   const res = await fetch(BASE + path, {
@@ -23,7 +23,7 @@ async function api(method: string, path: string, token?: string, body?: unknown)
   return data;
 }
 
-describe.skipIf(!live)("live Loqua API", () => {
+describe.skipIf(!live)("live Generic Translation API", () => {
   let session = "";
   let projectId = "";
   let apiKey = "";
@@ -50,8 +50,8 @@ describe.skipIf(!live)("live Loqua API", () => {
   it("translates a fixture story end to end and reassembles it with marks intact", async () => {
     const fake = fakeStoryblok([sourceStory()]);
     const client = new StoryblokClient({ spaceId: 42, token: "t", fetch: fake.fetch, requestsPerSecond: 10_000, sleep: async () => {} });
-    const loqua = new Loqua({ projectId, apiKey, baseUrl: BASE, sourceLocale: "en" });
-    const res = await translateStory({ client, translator: loquaTranslator(loqua), story: 1, locales: ["es"] });
+    const genericTranslation = new GenericTranslation({ projectId, apiKey, baseUrl: BASE, sourceLocale: "en" });
+    const res = await translateStory({ client, translator: genericTranslationTranslator(genericTranslation), story: 1, locales: ["es"] });
     const warnings = res.locales[0]!.warnings;
     const c = fake.stories.get(1)!.content as any;
     console.log("live title:", c.title__i18n__es, "| intro:", c.intro__i18n__es, "| warnings:", warnings);
